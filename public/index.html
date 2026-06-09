@@ -510,10 +510,23 @@ async function submitSurvey() {
 }
 
 async function loadResponses() {
+  try {
+    const res = await fetch(API_URL + '/api/checkin?action=get');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch(e) {
+    console.error('loadResponses error:', e);
+    return [];
+  }
 }
 
 async function clearResponses() {
   if (!confirm('Clear ALL responses? This cannot be undone.')) return;
+  try {
+    await fetch(API_URL + '/api/checkin?action=clear');
+    setTimeout(renderPortal, 500);
+  } catch(e) { alert('Could not clear responses.'); }
 }
 const dayState = { 'day-first': null, 'day-last': null };
 const scales = {};
