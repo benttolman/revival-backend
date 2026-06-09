@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Revival — Weekly Check-In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #00203e;
+    --bg2: #0a2d52;
+    --card: #113e67;
+    --card2: #0e3459;
+    --text: #ffffff;
+    --text2: rgba(255,255,255,0.7);
+    --text3: rgba(255,255,255,0.4);
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --green: #47d3ff;
+    --green-bg: rgba(71,211,255,0.12);
+    --amber: #f5a623;
+    --amber-bg: rgba(245,166,35,0.12);
+    --red: #ff6b6b;
+    --red-bg: rgba(255,107,107,0.12);
+    --accent: #47d3ff;
+    --accent2: #2bb8e8;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 10px; --radius-lg: 16px;
+  }
+  html { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; }
+  body { max-width: 680px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+  .site-header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .logo { font-family: var(--serif); font-size: 28px; color: var(--text); letter-spacing: -0.02em; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .week-badge { font-size: 12px; font-weight: 500; color: var(--text2); background: var(--bg2); padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); white-space: nowrap; }
+
+  .tabs { display: flex; gap: 0; margin-bottom: 2rem; border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; width: fit-content; }
+  .tab { padding: 8px 22px; font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; border: none; background: transparent; font-family: var(--sans); transition: all 0.15s; border-right: 1px solid var(--border); }
+  .tab:last-child { border-right: none; }
+  .tab.active { background: var(--accent); color: #00203e; }
+  .tab:hover:not(.active) { background: var(--bg2); color: var(--text); }
+
+  .view { display: none; animation: fadeUp 0.2s ease; }
+  .view.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .survey-intro { margin-bottom: 2rem; }
+  .survey-intro h2 { font-family: var(--serif); font-size: 26px; color: var(--text); margin-bottom: 6px; letter-spacing: -0.01em; }
+  .survey-intro p { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+  .section-header { font-family: var(--serif); font-size: 20px; color: var(--text); margin-bottom: 1.25rem; letter-spacing: -0.01em; }
+
+  .q-block { margin-bottom: 1.75rem; }
+  .q-label { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 4px; line-height: 1.4; }
+  .q-sub { font-size: 12px; color: var(--text3); margin-bottom: 10px; margin-top: 2px; line-height: 1.5; }
+  .q-required { color: var(--accent); margin-left: 2px; }
+
+  input[type="text"], input[type="number"], textarea {
+    width: 100%; border: 1px solid var(--border2); border-radius: var(--radius);
+    padding: 10px 14px; font-size: 14px; font-family: var(--sans); color: var(--text);
+    background: var(--card); outline: none; transition: border-color 0.15s;
+  }
+  input[type="number"] { max-width: 140px; }
+  input[type="text"]:focus, input[type="number"]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  .scale-wrap { margin-top: 6px; }
+  .scale-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .scale-btn { width: 44px; height: 44px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--card); font-size: 15px; font-weight: 500; color: var(--text2); cursor: pointer; font-family: var(--sans); transition: all 0.12s; flex-shrink: 0; }
+  .scale-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--bg); }
+  .scale-btn.sel-green { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .scale-btn.sel-amber { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .scale-btn.sel-red { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-top: 5px; max-width: 256px; }
+
+  /* day selector buttons 0-5 */
+  .day-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .day-btn { width: 44px; height: 44px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--card); font-size: 15px; font-weight: 500; color: var(--text2); cursor: pointer; font-family: var(--sans); transition: all 0.12s; flex-shrink: 0; }
+  .day-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--bg); }
+  .day-btn.sel-green { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .day-btn.sel-amber { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .day-btn.sel-red { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+  .yes-no-row { display: flex; gap: 10px; }
+  .yn-btn { padding: 9px 28px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--card); font-size: 14px; font-weight: 500; color: var(--text2); cursor: pointer; font-family: var(--sans); transition: all 0.12s; }
+  .yn-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .yn-btn.sel-yes { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .yn-btn.sel-no { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+  .conditional-block { display: none; border-radius: 0 var(--radius) var(--radius) 0; padding: 1.25rem; margin-top: 1rem; }
+  .conditional-block.visible { display: block; animation: fadeUp 0.18s ease; }
+  .conditional-block.flag-yellow { background: var(--amber-bg); border-left: 3px solid var(--amber); }
+  .conditional-block.flag-red { background: var(--red-bg); border-left: 3px solid var(--red); }
+  .conditional-block.flag-ru { background: var(--bg2); border-left: 3px solid var(--accent); }
+  .conditional-block .q-block:last-child { margin-bottom: 0; }
+
+  .floor-banner { display: none; border-radius: var(--radius); padding: 12px 16px; font-size: 14px; font-weight: 500; margin-top: 10px; line-height: 1.5; }
+  .floor-banner.show { display: block; }
+  .floor-banner.green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(26,122,84,0.2); }
+  .floor-banner.yellow { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(176,106,0,0.2); }
+  .floor-banner.red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(184,50,50,0.2); }
+  .floor-banner .hype { font-size: 18px; font-family: var(--serif); display: block; margin-bottom: 4px; }
+  .floor-banner .detail { font-size: 13px; font-weight: 400; display: block; margin-top: 4px; opacity: 0.85; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  .submit-row { display: flex; justify-content: flex-end; margin-top: 2rem; }
+  .submit-btn { background: var(--accent); color: #00203e; border: none; border-radius: var(--radius); padding: 11px 28px; font-size: 14px; font-weight: 500; font-family: var(--sans); cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.15s; }
+  .submit-btn:hover { background: var(--accent2); color: #00203e; transform: translateY(-1px); }
+  .submit-btn:active { transform: scale(0.98); }
+
+  .success-wrap { text-align: center; padding: 3rem 1rem; }
+  .success-icon { font-size: 48px; margin-bottom: 1rem; }
+  .success-wrap h3 { font-family: var(--serif); font-size: 26px; color: var(--text); margin-bottom: 8px; }
+  .success-wrap p { font-size: 14px; color: var(--text2); }
+
+  /* Portal */
+  .portal-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px; }
+  .portal-topbar h2 { font-family: var(--serif); font-size: 24px; color: var(--text); letter-spacing: -0.01em; }
+  .link-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 1.75rem; flex-wrap: wrap; }
+  .link-url { font-size: 12px; color: var(--text2); font-family: monospace; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copy-btn { border: 1px solid var(--border2); background: var(--card); border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text); font-family: var(--sans); white-space: nowrap; transition: all 0.12s; }
+  .copy-btn:hover { background: var(--bg2); }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 1.75rem; }
+  .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 12px; }
+  .m-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .m-val { font-size: 24px; font-weight: 500; font-family: var(--serif); color: var(--text); }
+  .m-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .p-section-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .response-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 12px; transition: border-color 0.15s; }
+  .response-card:hover { border-color: var(--border2); }
+  .response-card.flag-red { border-left: 3px solid var(--red); }
+  .response-card.flag-yellow { border-left: 3px solid var(--amber); }
+  .rc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
+  .rc-name { font-size: 15px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .rc-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--text2); flex-shrink: 0; }
+  .rc-time { font-size: 12px; color: var(--text3); }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .score-pill { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .sp-green { background: var(--green-bg); color: var(--green); }
+  .sp-amber { background: var(--amber-bg); color: var(--amber); }
+  .sp-red { background: var(--red-bg); color: var(--red); }
+  .sp-neutral { background: var(--bg2); color: var(--text2); }
+  .rc-open { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+  .rc-open-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; color: var(--text3); }
+  .rc-open-label.carry { color: var(--green); }
+  .rc-open-label.leave { color: var(--red); }
+  .rc-open-label.flag { color: var(--red); }
+  .rc-open-label.yellow { color: var(--amber); }
+  .rc-open-label.ru { color: var(--amber); }
+  .rc-open-val { font-size: 13px; color: var(--text2); line-height: 1.55; }
+  .empty-state { text-align: center; padding: 3rem 1rem; }
+  .empty-state .big { font-size: 40px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; color: var(--text3); }
+  .portal-actions { display: flex; gap: 8px; }
+  .action-btn { border: 1px solid var(--border2); background: transparent; border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text2); font-family: var(--sans); transition: all 0.12s; }
+  .action-btn.danger:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+  .highlight-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.75rem; }
+  .hi-item { background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; padding: 10px 14px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .hi-item.hi-green { border-left: 3px solid var(--green); }
+  .hi-item.hi-yellow { border-left: 3px solid var(--amber); background: var(--amber-bg); }
+  .hi-item.hi-red { border-left: 3px solid var(--red); background: var(--red-bg); }
+  .hi-item.hi-carry { border-left: 3px solid var(--green); }
+  .hi-item.hi-leave { border-left: 3px solid var(--red); }
+  .hi-item.hi-ru { border-left: 3px solid var(--amber); }
+  .hi-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+  .hi-label.g { color: var(--green); } .hi-label.y { color: var(--amber); } .hi-label.r { color: var(--red); } .hi-label.ru { color: var(--amber); }
+  .hi-val { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .hi-who { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .pin-digit {
+    width: 52px; height: 60px; text-align: center; font-size: 24px; font-weight: 500;
+    border: 1px solid var(--border2); border-radius: var(--radius); background: var(--bg2);
+    color: var(--text); font-family: var(--sans); outline: none; transition: border-color 0.15s;
+  }
+  .pin-digit:focus { border-color: var(--accent); }
+  .pin-digit.pin-error-shake { border-color: var(--red); animation: shake 0.3s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .attn-banner.show { display: block; }
+  .attn-banner.red { background: var(--red-bg); color: var(--red); }
+  .attn-banner.yellow { background: var(--amber-bg); color: var(--amber); margin-top: -8px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">Revival <span>Check-In</span></div>
+  <div class="week-badge" id="week-badge">Loading...</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" id="tab-survey" onclick="switchTab('survey')">Weekly survey</button>
+  <button class="tab" id="tab-portal" onclick="openPortal()">Manager portal</button>
+</div>
+
+<!-- ═══════════════════════════ SURVEY ═══════════════════════════ -->
+<div id="view-survey" class="view active">
+  <div id="survey-form">
+    <div class="survey-intro">
+      <h2>Another week, another step forward.</h2>
+      <p style="font-style:italic; color:var(--text3); margin-bottom:6px; font-size:13px;">"Small daily improvements are the secret to staggering long-term results." — Robin Sharma</p>
+      <p>Take 2 minutes to reflect honestly — your answers help you grow and help us support you better.</p>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">What week are you reviewing? <span class="q-required">*</span></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <select id="s-week-year" onchange="populateMonthDropdown()" style="flex:1; min-width:100px; background:var(--card); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:9px 12px; font-size:14px; font-family:var(--sans); outline:none;"></select>
+        <select id="s-week-month" onchange="populateMondayDates()" style="flex:1; min-width:130px; background:var(--card); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:9px 12px; font-size:14px; font-family:var(--sans); outline:none;"></select>
+        <select id="s-week-date" style="flex:1; min-width:160px; background:var(--card); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:9px 12px; font-size:14px; font-family:var(--sans); outline:none;">
+          <option value="">Select week...</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">Your name <span class="q-required">*</span></div>
+      <input type="text" id="s-name" placeholder="First name is fine" />
+    </div>
+
+    <!-- Self-assessment -->
+    <div class="q-block">
+      <div class="q-label">How do you feel about the effort you put in this week? <span class="q-required">*</span></div>
+      <div class="scale-wrap"><div class="scale-row" id="sc-effort"></div><div class="scale-ends"><span>Low effort</span><span>Gave it everything</span></div></div>
+      <div class="conditional-block flag-ru" id="block-effort-low">
+        <div class="q-block">
+          <div class="q-label">Where do you feel you fell short?</div>
+          <textarea id="s-effort-feedback" placeholder="Be honest — what didn't you give?"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">How do you feel about your performance this week? <span class="q-required">*</span></div>
+      <div class="scale-wrap"><div class="scale-row" id="sc-perf"></div><div class="scale-ends"><span>Below my standard</span><span>Best week yet</span></div></div>
+      <div class="conditional-block flag-ru" id="block-perf-low">
+        <div class="q-block">
+          <div class="q-label">What got in the way?</div>
+          <textarea id="s-perf-feedback" placeholder="What held your performance back this week?"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="q-block">
+      <div class="q-label">How many days did you knock your first door by 2:59? <span class="q-required">*</span></div>
+      <div class="day-row" id="day-first"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">How many days did you knock your last door after 8:01? <span class="q-required">*</span></div>
+      <div class="day-row" id="day-last"></div>
+    </div>
+
+    <!-- Team pulse -->
+    <div class="q-block">
+      <div class="q-label">How supported did you feel this week? <span class="q-required">*</span></div>
+      <div class="scale-wrap"><div class="scale-row" id="sc-teamcare"></div><div class="scale-ends"><span>Not supported</span><span>Fully supported</span></div></div>
+      <div class="conditional-block flag-ru" id="block-support-low">
+        <div class="q-block">
+          <div class="q-label">What led to feeling that way, and how can I help?</div>
+          <div class="q-sub">Be as honest as you want — this goes straight to Ben.</div>
+          <textarea id="s-support-feeling" placeholder="What happened, what's missing, what would help..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">How well did you hit your go-backs? <span class="q-required">*</span></div>
+      <div class="scale-wrap"><div class="scale-row" id="sc-gobacks"></div><div class="scale-ends"><span>Missed most</span><span>Hit them all</span></div></div>
+      <div class="conditional-block flag-ru" id="block-gobacks-low">
+        <div class="q-block">
+          <div class="q-label">What are you going to do different next week to make sure you're hitting most if not all of your go-backs?</div>
+          <textarea id="s-gobacks-feedback" placeholder="Be specific — what changes next week?"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Meeting quality this week <span class="q-required">*</span></div>
+      <div class="q-sub">Prepared, on time, followed agenda</div>
+      <div class="scale-wrap"><div class="scale-row" id="sc-meetings"></div><div class="scale-ends"><span>Unproductive</span><span>Very productive</span></div></div>
+      <div class="conditional-block flag-ru" id="block-meetings-low">
+        <div class="q-block">
+          <div class="q-label">What would bring it to a 5, or what made the meeting feel low quality?</div>
+          <textarea id="s-meetings-feedback" placeholder="What was missing, what would make it better..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Numbers -->
+    <div class="section-header">Your numbers</div>
+    <div class="q-block">
+      <div class="q-label">How many runs did you get this week? <span class="q-required">*</span></div>
+      <input type="number" id="s-runs" min="0" placeholder="0" oninput="checkFloor()" />
+    </div>
+    <div class="q-block">
+      <div class="q-label">How many DMs did you get this week? <span class="q-required">*</span></div>
+      <div class="q-sub" id="dm-sub">Enter your runs first to see your DM floor.</div>
+      <input type="number" id="s-dms" min="0" placeholder="0" oninput="checkFloor()" />
+
+      <div class="floor-banner" id="floor-banner"></div>
+
+      <!-- GREEN hype -->
+      <div class="conditional-block flag-green" id="block-green" style="background:var(--green-bg);border-left:3px solid var(--green);">
+        <div style="font-family:var(--serif);font-size:18px;color:var(--green);margin-bottom:6px;" id="hype-msg"></div>
+        <div style="font-size:13px;color:var(--green);opacity:0.85;">That's what we're talking about. Bring that same energy into next week and keep setting the standard for the team.</div>
+      </div>
+
+      <!-- YELLOW skill gap -->
+      <div class="conditional-block flag-yellow" id="block-yellow">
+        <div style="font-size:13px;font-weight:500;color:var(--amber);margin-bottom:12px;">Your activity is there — but the run count suggests a skill gap worth addressing. Let's figure out what's holding back the conversion.</div>
+        <div class="q-block">
+          <div class="q-label">What's one thing you're going to adjust this week to get your runs up?</div>
+          <textarea id="s-adjust-yellow" placeholder="Be specific — what changes Monday?"></textarea>
+        </div>
+        <div class="q-block">
+          <div class="q-label">What's one thing the leaders can do to support you?</div>
+          <div class="q-sub">Training on a topic, 1-on-1 tactical, mindset check-in, etc.</div>
+          <textarea id="s-support-yellow" placeholder="How can Ben and the leaders help?"></textarea>
+        </div>
+      </div>
+
+      <!-- RED below floor -->
+      <div class="conditional-block flag-red" id="block-red">
+        <div style="font-size:13px;font-weight:500;color:var(--red);margin-bottom:12px;" id="below-detail"></div>
+        <div class="q-block">
+          <div class="q-label">What's one thing you're going to adjust this week to get above the floor?</div>
+          <textarea id="s-adjust-red" placeholder="Be specific — what changes Monday?"></textarea>
+        </div>
+        <div class="q-block">
+          <div class="q-label">What's one thing the leaders can do to support you?</div>
+          <div class="q-sub">Training on a topic, 1-on-1 tactical, mindset check-in, etc.</div>
+          <textarea id="s-support-red" placeholder="How can Ben and the leaders help?"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Recruiting -->
+    <div class="section-header">Recruiting work</div>
+    <div class="q-block">
+      <div class="q-label">Did you complete your homework for RU? <span class="q-required">*</span></div>
+      <div class="yes-no-row">
+        <button class="yn-btn" id="yn-ru-hw-yes" onclick="setYN('ru-hw','yes')">Yes</button>
+        <button class="yn-btn" id="yn-ru-hw-no" onclick="setYN('ru-hw','no')">No</button>
+      </div>
+      <div class="conditional-block flag-ru" id="ru-hw-no-block">
+        <div class="q-block">
+          <div class="q-label">When are you going to get it done?</div>
+          <input type="text" id="s-ru-hw-when" placeholder="e.g. Saturday morning, Sunday night..." />
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Have you done the prep work for next week's RU meeting? <span class="q-required">*</span></div>
+      <div class="yes-no-row">
+        <button class="yn-btn" id="yn-ru-prep-yes" onclick="setYN('ru-prep','yes')">Yes</button>
+        <button class="yn-btn" id="yn-ru-prep-no" onclick="setYN('ru-prep','no')">No</button>
+      </div>
+      <div class="conditional-block flag-ru" id="ru-prep-no-block">
+        <div class="q-block">
+          <div class="q-label">When are you planning to get it done?</div>
+          <input type="text" id="s-ru-when" placeholder="e.g. Sunday evening, Monday morning..." />
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Reflections -->
+    <div class="section-header">Reflect on your week</div>
+    <div class="q-block">
+      <div class="q-label">What's something you learned or did well that you want to carry into next week?</div>
+      <textarea id="s-carry" placeholder="A win, a habit, an insight..."></textarea>
+    </div>
+    <div class="q-block">
+      <div class="q-label">What's something you did or didn't do that you want to leave behind?</div>
+      <textarea id="s-leave" placeholder="Something to drop or fix going forward..."></textarea>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Anything else you want Ben to know going into next week? <span style="font-weight:400;color:var(--text3)">(optional)</span></div>
+      <textarea id="s-freeform" placeholder="Anything on your mind — wins, concerns, ideas, requests..."></textarea>
+    </div>
+
+    <div class="submit-row">
+      <button class="submit-btn" onclick="submitSurvey()">Submit check-in &#x2192;</button>
+    </div>
+  </div>
+
+  <div class="success-wrap" id="survey-success" style="display:none">
+    <div class="success-icon">&#10003;</div>
+    <h3>You're all set</h3>
+    <p>Ben will review your answers before Tuesday's meeting.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PORTAL ═══════════════════════════ -->
+<div id="view-portal" class="view">
+  <div class="portal-topbar">
+    <h2>Manager portal</h2>
+    <div class="portal-actions">
+      <button class="action-btn danger" onclick="clearResponses()">Clear all</button>
+    </div>
+  </div>
+  <div class="link-box">
+    <span class="link-url" id="link-display">Open this file in a browser and copy the URL to share with your team.</span>
+    <button class="copy-btn" onclick="copyLink()">Copy link</button>
+  </div>
+  <div style="display:flex; gap:10px; margin-bottom:1.5rem; flex-wrap:wrap;">
+    <div style="flex:1; min-width:160px;">
+      <div style="font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;">Filter by week</div>
+      <select id="filter-week" onchange="renderPortal()" style="width:100%; background:var(--card); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:9px 12px; font-size:13px; font-family:var(--sans); outline:none;">
+        <option value="all">All weeks</option>
+      </select>
+    </div>
+    <div style="flex:1; min-width:160px;">
+      <div style="font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;">Filter by person</div>
+      <select id="filter-person" onchange="renderPortal()" style="width:100%; background:var(--card); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:9px 12px; font-size:13px; font-family:var(--sans); outline:none;">
+        <option value="all">Everyone</option>
+      </select>
+    </div>
+  </div>
+  <div id="portal-body"></div>
+</div>
+
+<script>
+const API_URL = '';
+
+const scaleIds = ['sc-effort','sc-perf','sc-teamcare','sc-gobacks','sc-meetings'];
+const scaleLabels = { 'sc-effort':'Effort','sc-perf':'Performance','sc-teamcare':'Supported','sc-gobacks':'Go-backs','sc-meetings':'Meetings' };
+
+function flash(el) { el.style.borderColor = '#ff6b6b'; setTimeout(() => el.style.borderColor = '', 1500); }
+function flashBtns(rowId) {
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  row.querySelectorAll('button').forEach(b => { b.style.borderColor = '#ff6b6b'; setTimeout(() => b.style.borderColor = '', 1500); });
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function submitSurvey() {
+  const weekYear = document.getElementById('s-week-year').value;
+  const weekMonth = document.getElementById('s-week-month').value;
+  const weekDate = document.getElementById('s-week-date').value;
+  const week = weekDate;
+  if (!weekYear) { flash(document.getElementById('s-week-year')); document.getElementById('s-week-year').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if (!weekMonth) { flash(document.getElementById('s-week-month')); document.getElementById('s-week-month').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if (!week) { flash(document.getElementById('s-week-date')); document.getElementById('s-week-date').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  const name = document.getElementById('s-name').value.trim();
+  if (!name) { flash(document.getElementById('s-name')); document.getElementById('s-name').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  for (const id of scaleIds) {
+    if (scales[id] === null) { flashBtns(id); return; }
+  }
+  if (dayState['day-first'] === null) { flashBtns('day-first'); return; }
+  if (dayState['day-last'] === null) { flashBtns('day-last'); return; }
+  const runsVal = document.getElementById('s-runs').value.trim();
+  const dmsVal = document.getElementById('s-dms').value.trim();
+  if (!runsVal) { flash(document.getElementById('s-runs')); document.getElementById('s-runs').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if (!dmsVal) { flash(document.getElementById('s-dms')); document.getElementById('s-dms').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if (ynState['ru-hw'] === null) { flashBtns('yn-ru-hw-yes'); return; }
+  if (ynState['ru-prep'] === null) { flashBtns('yn-ru-prep-yes'); return; }
+
+  const runs = parseInt(runsVal);
+  const dms = parseInt(dmsVal);
+  const zone = getZone(runs, dms);
+
+  const entry = {
+    id: Date.now(), name, week, time: new Date().toISOString(),
+    scores: {}, runs, dms, zone,
+    firstDoor: dayState['day-first'],
+    lastDoor: dayState['day-last'],
+    adjust: zone !== 'green' ? (zone === 'yellow' ? document.getElementById('s-adjust-yellow').value.trim() : document.getElementById('s-adjust-red').value.trim()) : '',
+    support: zone !== 'green' ? (zone === 'yellow' ? document.getElementById('s-support-yellow').value.trim() : document.getElementById('s-support-red').value.trim()) : '',
+    supportFeeling: (scales['sc-teamcare'] !== null && scales['sc-teamcare'] <= 3) ? document.getElementById('s-support-feeling').value.trim() : '',
+    effortFeedback: (scales['sc-effort'] !== null && scales['sc-effort'] <= 3) ? document.getElementById('s-effort-feedback').value.trim() : '',
+    perfFeedback: (scales['sc-perf'] !== null && scales['sc-perf'] <= 3) ? document.getElementById('s-perf-feedback').value.trim() : '',
+    gobacksFeedback: (scales['sc-gobacks'] !== null && scales['sc-gobacks'] <= 3) ? document.getElementById('s-gobacks-feedback').value.trim() : '',
+    meetingsFeedback: (scales['sc-meetings'] !== null && scales['sc-meetings'] <= 3) ? document.getElementById('s-meetings-feedback').value.trim() : '',
+    ruHw: ynState['ru-hw'],
+    ruHwWhen: ynState['ru-hw'] === 'no' ? document.getElementById('s-ru-hw-when').value.trim() : '',
+    ruPrep: ynState['ru-prep'],
+    ruWhen: ynState['ru-prep'] === 'no' ? document.getElementById('s-ru-when').value.trim() : '',
+    carry: document.getElementById('s-carry').value.trim(),
+    leave: document.getElementById('s-leave').value.trim(),
+    freeform: document.getElementById('s-freeform').value.trim()
+  };
+  scaleIds.forEach(id => entry.scores[id] = scales[id]);
+
+  if (API_URL === 'YOUR_VERCEL_URL_HERE') {
+    alert('Setup needed: paste your Vercel URL into the API_URL variable in this file.');
+    return;
+  }
+
+  const submitBtn = document.querySelector('.submit-btn');
+  submitBtn.textContent = 'Submitting...';
+  submitBtn.disabled = true;
+
+  try {
+    const res = await fetch(API_URL + '/api/checkin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'submit', entry })
+    });
+    if (!res.ok) throw new Error('Server error');
+    document.getElementById('survey-form').style.display = 'none';
+    document.getElementById('survey-success').style.display = 'block';
+  } catch(e) {
+    submitBtn.textContent = 'Submit check-in →';
+    submitBtn.disabled = false;
+    alert('Something went wrong. Check your connection and try again.');
+  }
+}
+
+async function loadResponses() {
+  if (API_URL === 'YOUR_VERCEL_URL_HERE') return [];
+  try {
+    const res = await fetch(API_URL + '/api/checkin?action=get');
+    if (!res.ok) return [];
+    return await res.json();
+  } catch(e) { return []; }
+}
+
+async function clearResponses() {
+  if (!confirm('Clear ALL responses? This cannot be undone.')) return;
+  if (API_URL === 'YOUR_VERCEL_URL_HERE') return;
+  try {
+    await fetch(API_URL + '/api/checkin?action=clear');
+    setTimeout(renderPortal, 500);
+  } catch(e) { alert('Could not clear responses.'); }
+}
+const dayState = { 'day-first': null, 'day-last': null };
+const scales = {};
+scaleIds.forEach(id => scales[id] = null);
+const ynState = { 'ru-hw': null, 'ru-prep': null };
+
+function colorClass(v) { return v >= 4 ? 'sel-green' : v === 3 ? 'sel-amber' : 'sel-red'; }
+function pillClass(v) { return v >= 4 ? 'sp-green' : v === 3 ? 'sp-amber' : 'sp-red'; }
+function dayColor(v) { return v >= 4 ? 'sel-green' : v === 3 ? 'sel-amber' : 'sel-red'; }
+
+function buildScale(id) {
+  const row = document.getElementById(id);
+  for (let i = 1; i <= 5; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'scale-btn';
+    btn.textContent = i;
+    btn.onclick = () => {
+      if (scales[id] === i) {
+        scales[id] = null;
+        row.querySelectorAll('.scale-btn').forEach(b => b.className = 'scale-btn');
+        if (id === 'sc-effort') document.getElementById('block-effort-low').classList.remove('visible');
+        if (id === 'sc-perf') document.getElementById('block-perf-low').classList.remove('visible');
+        if (id === 'sc-gobacks') document.getElementById('block-gobacks-low').classList.remove('visible');
+        if (id === 'sc-teamcare') document.getElementById('block-support-low').classList.remove('visible');
+        if (id === 'sc-meetings') document.getElementById('block-meetings-low').classList.remove('visible');
+      } else {
+        scales[id] = i;
+        row.querySelectorAll('.scale-btn').forEach(b => b.className = 'scale-btn');
+        btn.classList.add(colorClass(i));
+        if (id === 'sc-effort') document.getElementById('block-effort-low').classList.toggle('visible', i <= 3);
+        if (id === 'sc-perf') document.getElementById('block-perf-low').classList.toggle('visible', i <= 3);
+        if (id === 'sc-gobacks') document.getElementById('block-gobacks-low').classList.toggle('visible', i <= 3);
+        if (id === 'sc-teamcare') document.getElementById('block-support-low').classList.toggle('visible', i <= 3);
+        if (id === 'sc-meetings') document.getElementById('block-meetings-low').classList.toggle('visible', i <= 3);
+      }
+    };
+    row.appendChild(btn);
+  }
+}
+scaleIds.forEach(buildScale);
+
+function buildDayRow(id) {
+  const row = document.getElementById(id);
+  for (let i = 0; i <= 5; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn';
+    btn.textContent = i;
+    btn.onclick = () => {
+      if (dayState[id] === i) {
+        dayState[id] = null;
+        row.querySelectorAll('.day-btn').forEach(b => b.className = 'day-btn');
+      } else {
+        dayState[id] = i;
+        row.querySelectorAll('.day-btn').forEach(b => b.className = 'day-btn');
+        btn.classList.add(i === 0 ? 'sel-red' : dayColor(i));
+      }
+    };
+    row.appendChild(btn);
+  }
+}
+['day-first','day-last'].forEach(buildDayRow);
+
+function setYN(key, val) {
+  if (ynState[key] === val) {
+    ynState[key] = null;
+    document.getElementById('yn-' + key + '-yes').className = 'yn-btn';
+    document.getElementById('yn-' + key + '-no').className = 'yn-btn';
+    if (key === 'ru-hw') document.getElementById('ru-hw-no-block').classList.remove('visible');
+    if (key === 'ru-prep') document.getElementById('ru-prep-no-block').classList.remove('visible');
+    return;
+  }
+  ynState[key] = val;
+  document.getElementById('yn-' + key + '-yes').className = 'yn-btn' + (val === 'yes' ? ' sel-yes' : '');
+  document.getElementById('yn-' + key + '-no').className = 'yn-btn' + (val === 'no' ? ' sel-no' : '');
+  if (key === 'ru-hw') document.getElementById('ru-hw-no-block').classList.toggle('visible', val === 'no');
+  if (key === 'ru-prep') document.getElementById('ru-prep-no-block').classList.toggle('visible', val === 'no');
+}
+
+const hypeMessages = [
+  "You're on fire — keep it going!",
+  "That's how it's done. Let's go!",
+  "Above the floor and setting the pace.",
+  "Numbers don't lie — great week.",
+  "That's the standard. Own it."
+];
+
+function getZone(runs, dms) {
+  if (isNaN(runs) || isNaN(dms)) return null;
+  const floor = runs >= 3 ? 150 : 200;
+  if (runs >= 3 && dms >= 150) return 'green';
+  if (runs < 3 && dms >= 200) return 'yellow';
+  return 'red';
+}
+
+function checkFloor() {
+  const runs = parseInt(document.getElementById('s-runs').value);
+  const dms = parseInt(document.getElementById('s-dms').value);
+  const sub = document.getElementById('dm-sub');
+  const banner = document.getElementById('floor-banner');
+
+  document.getElementById('block-green').classList.remove('visible');
+  document.getElementById('block-yellow').classList.remove('visible');
+  document.getElementById('block-red').classList.remove('visible');
+  banner.className = 'floor-banner';
+
+  if (isNaN(runs)) { sub.textContent = 'Enter your runs first to see your DM floor.'; return; }
+  const floor = runs >= 3 ? 150 : 200;
+  sub.textContent = runs >= 3 ? 'You have 3+ runs — your DM floor is 150.' : 'Under 3 runs — your DM floor is 200.';
+  if (isNaN(dms)) return;
+
+  const zone = getZone(runs, dms);
+  banner.classList.add('show');
+
+  if (zone === 'green') {
+    banner.className = 'floor-banner show green';
+    banner.innerHTML = '<span class="hype">' + hypeMessages[Math.floor(Math.random() * hypeMessages.length)] + '</span>' + runs + ' runs & ' + dms + ' DMs — fully above the floor.';
+    document.getElementById('block-green').classList.add('visible');
+    document.getElementById('hype-msg').textContent = hypeMessages[Math.floor(Math.random() * hypeMessages.length)];
+  } else if (zone === 'yellow') {
+    banner.className = 'floor-banner show yellow';
+    banner.textContent = '⚡ Activity is there (' + dms + ' DMs) but runs are under 3 — skill gap to address.';
+    document.getElementById('block-yellow').classList.add('visible');
+  } else {
+    const issues = [];
+    if (runs < 3) issues.push(runs + ' runs (need 3+)');
+    if (dms < floor) issues.push(dms + ' DMs (need ' + floor + '+)');
+    banner.className = 'floor-banner show red';
+    banner.textContent = '↓ Below the floor: ' + issues.join(' & ') + '.';
+    document.getElementById('below-detail').textContent = "Let's be honest about where the week fell short and lock in a plan.";
+    document.getElementById('block-red').classList.add('visible');
+  }
+}
+
+
+function switchTab(tab) {
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy link', 2000);
+  });
+}
+
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function initials(n) { return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+
+async function renderPortal() {
+  const body = document.getElementById('portal-body');
+  document.getElementById('link-display').textContent = window.location.href;
+
+  if (API_URL === 'YOUR_VERCEL_URL_HERE') {
+    body.innerHTML = '<div class="empty-state" style="background:var(--amber-bg);border:1px solid var(--amber);border-radius:var(--radius);padding:1.25rem;text-align:left;"><div style="font-size:14px;font-weight:500;color:var(--amber);margin-bottom:6px;">Setup required</div><div style="font-size:13px;color:var(--text2);line-height:1.6;">Paste your Vercel URL into the <code style="background:var(--bg);padding:2px 6px;border-radius:4px;">API_URL</code> variable at the top of this file\'s script section, then reload.</div></div>';
+    return;
+  }
+
+  body.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text3);font-size:14px;">Loading responses...</div>';
+  const allResponses = await loadResponses();
+
+  if (allResponses.length === 0) {
+    body.innerHTML = '<div class="empty-state"><div class="big">&#128274;</div><p>No responses yet — send the link to your team and check back before Tuesday.</p></div>';
+    return;
+  }
+
+  const weekSel = document.getElementById('filter-week');
+  const personSel = document.getElementById('filter-person');
+  const selectedWeek = weekSel ? weekSel.value : 'all';
+  const selectedPerson = personSel ? personSel.value : 'all';
+
+  const weeks = [...new Set(allResponses.map(r => r.week || 'Unknown').filter(Boolean))].sort();
+  const people = [...new Set(allResponses.map(r => r.name).filter(Boolean))].sort();
+
+  if (weekSel) {
+    const prev = weekSel.value;
+    weekSel.innerHTML = '<option value="all">All weeks</option>' + weeks.map(w => `<option value="${esc(w)}" ${prev===w?'selected':''}>${esc(w)}</option>`).join('');
+  }
+  if (personSel) {
+    const prev = personSel.value;
+    personSel.innerHTML = '<option value="all">Everyone</option>' + people.map(p => `<option value="${esc(p)}" ${prev===p?'selected':''}>${esc(p)}</option>`).join('');
+  }
+
+  const responses = allResponses.filter(r => {
+    const weekMatch = selectedWeek === 'all' || (r.week || 'Unknown') === selectedWeek;
+    const personMatch = selectedPerson === 'all' || r.name === selectedPerson;
+    return weekMatch && personMatch;
+  });
+
+  if (responses.length === 0) {
+    body.innerHTML = '<div class="empty-state"><div class="big">&#128293;</div><p>No responses match this filter.</p></div>';
+    return;
+  }
+
+  const avgScores = {};
+  scaleIds.forEach(id => {
+    const vals = responses.map(r => r.scores[id]).filter(Boolean);
+    avgScores[id] = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+  });
+  const avgRuns = responses.reduce((a,r)=>a+(r.runs||0),0)/responses.length;
+  const avgDMs = responses.reduce((a,r)=>a+(r.dms||0),0)/responses.length;
+  const reds = responses.filter(r=>r.zone==='red');
+  const yellows = responses.filter(r=>r.zone==='yellow');
+  const ruPrepNo = responses.filter(r=>r.ruPrep==='no');
+
+  const mc = avg => avg>=4?'#1A7A54':avg>=3?'#B06A00':'#B83232';
+  let html = '';
+
+  if (reds.length) html += '<div class="attn-banner show red">&#9888; ' + reds.length + ' rep' + (reds.length>1?'s':'') + ' below the activity floor this week.</div>';
+  if (yellows.length) html += '<div class="attn-banner show yellow">&#9889; ' + yellows.length + ' rep' + (yellows.length>1?'s':'') + ' in the yellow zone — good activity, skill gap to address.</div>';
+
+  html += '<div class="metric-grid">';
+  html += '<div class="metric-card"><div class="m-label">Responses</div><div class="m-val">' + responses.length + '</div><div class="m-sub">this week</div></div>';
+  html += '<div class="metric-card"><div class="m-label">Avg runs</div><div class="m-val" style="color:' + (avgRuns>=3?'#1A7A54':'#B83232') + '">' + avgRuns.toFixed(1) + '</div><div class="m-sub">floor: 3+</div></div>';
+  html += '<div class="metric-card"><div class="m-label">Avg DMs</div><div class="m-val" style="color:' + (avgDMs>=150?'#1A7A54':'#B83232') + '">' + Math.round(avgDMs) + '</div><div class="m-sub">floor: 150–200</div></div>';
+  scaleIds.forEach(id => {
+    const avg = avgScores[id];
+    html += '<div class="metric-card"><div class="m-label">' + scaleLabels[id] + '</div><div class="m-val" style="color:' + mc(avg) + '">' + avg.toFixed(1) + '</div><div class="m-sub">avg / 5</div></div>';
+  });
+  html += '</div>';
+
+  const carries = responses.filter(r=>r.carry);
+  const leaves = responses.filter(r=>r.leave);
+  const lowEffort = responses.filter(r => r.effortFeedback);
+  const lowPerf = responses.filter(r => r.perfFeedback);
+  const lowGobacks = responses.filter(r => r.gobacksFeedback);
+  const lowSupport = responses.filter(r => r.supportFeeling);
+  const lowMeetings = responses.filter(r => r.meetingsFeedback);
+  const ruHwNo = responses.filter(r => r.ruHw === 'no');
+  const hasHighlights = reds.length||yellows.length||ruPrepNo.length||lowEffort.length||lowPerf.length||lowGobacks.length||lowSupport.length||lowMeetings.length||ruHwNo.length||carries.length||leaves.length||responses.some(r=>r.freeform);
+  if (hasHighlights) {
+    html += '<div class="p-section-label">Highlights &amp; flags</div><div class="highlight-bar">';
+    reds.forEach(r => {
+      const floor = r.runs>=3?150:200;
+      html += '<div class="hi-item hi-red"><div class="hi-label r">Below floor — ' + r.runs + ' runs / ' + r.dms + ' DMs (floor: ' + floor + ')</div>';
+      if (r.adjust) html += '<div class="hi-val"><strong>Adjusting:</strong> ' + esc(r.adjust) + '</div>';
+      if (r.support) html += '<div class="hi-val" style="margin-top:4px"><strong>Needs:</strong> ' + esc(r.support) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    yellows.forEach(r => {
+      html += '<div class="hi-item hi-yellow"><div class="hi-label y">Yellow zone — ' + r.runs + ' runs / ' + r.dms + ' DMs (skill gap)</div>';
+      if (r.adjust) html += '<div class="hi-val"><strong>Adjusting:</strong> ' + esc(r.adjust) + '</div>';
+      if (r.support) html += '<div class="hi-val" style="margin-top:4px"><strong>Needs:</strong> ' + esc(r.support) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    lowEffort.forEach(r => {
+      html += '<div class="hi-item hi-yellow"><div class="hi-label y">Effort rated ' + (r.scores['sc-effort']||'?') + '/5 — where they fell short</div>';
+      html += '<div class="hi-val">' + esc(r.effortFeedback) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    lowPerf.forEach(r => {
+      html += '<div class="hi-item hi-yellow"><div class="hi-label y">Performance rated ' + (r.scores['sc-perf']||'?') + '/5 — what got in the way</div>';
+      html += '<div class="hi-val">' + esc(r.perfFeedback) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    lowGobacks.forEach(r => {
+      html += '<div class="hi-item hi-yellow"><div class="hi-label y">Go-backs rated ' + (r.scores['sc-gobacks']||'?') + '/5 — what they\'re changing</div>';
+      html += '<div class="hi-val">' + esc(r.gobacksFeedback) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    lowSupport.forEach(r => {
+      html += '<div class="hi-item hi-ru"><div class="hi-label ru">Felt unsupported (rated ' + (r.scores['sc-teamcare']||'?') + '/5)</div>';
+      html += '<div class="hi-val">' + esc(r.supportFeeling) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    lowMeetings.forEach(r => {
+      html += '<div class="hi-item hi-ru"><div class="hi-label ru">Meeting quality rated ' + (r.scores['sc-meetings']||'?') + '/5</div>';
+      html += '<div class="hi-val">' + esc(r.meetingsFeedback) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    ruHwNo.forEach(r => {
+      html += '<div class="hi-item hi-ru"><div class="hi-label ru">RU homework not done</div>';
+      if (r.ruHwWhen) html += '<div class="hi-val">Plans to complete: ' + esc(r.ruHwWhen) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    ruPrepNo.forEach(r => {
+      html += '<div class="hi-item hi-ru"><div class="hi-label ru">RU prep not done</div>';
+      if (r.ruWhen) html += '<div class="hi-val">Plans to complete: ' + esc(r.ruWhen) + '</div>';
+      html += '<div class="hi-who">' + esc(r.name) + '</div></div>';
+    });
+    carries.forEach(r => { html += '<div class="hi-item hi-carry"><div class="hi-label g">Carrying forward</div><div class="hi-val">' + esc(r.carry) + '</div><div class="hi-who">' + esc(r.name) + '</div></div>'; });
+    leaves.forEach(r => { html += '<div class="hi-item hi-leave"><div class="hi-label r">Leaving behind</div><div class="hi-val">' + esc(r.leave) + '</div><div class="hi-who">' + esc(r.name) + '</div></div>'; });
+    responses.filter(r=>r.freeform).forEach(r => { html += '<div class="hi-item" style="border-left:3px solid var(--text3)"><div class="hi-label" style="color:var(--text3)">Open note</div><div class="hi-val">' + esc(r.freeform) + '</div><div class="hi-who">' + esc(r.name) + '</div></div>'; });
+    html += '</div>';
+  }
+
+  html += '<div class="p-section-label">All responses</div>';
+  responses.slice().reverse().forEach(r => {
+    const t = new Date(r.time);
+    const timeStr = t.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · ' + t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    const floor = (r.runs||0)>=3?150:200;
+    const zonePill = r.zone==='green'?'sp-green':r.zone==='yellow'?'sp-amber':'sp-red';
+    const zoneLabel = r.zone==='green'?'Above floor':r.zone==='yellow'?'Yellow zone':'Below floor';
+    const pills1 = '<span class="score-pill ' + zonePill + '">' + zoneLabel + '</span>'
+      + '<span class="score-pill ' + ((r.runs||0)>=3?'sp-green':'sp-red') + '">' + (r.runs||0) + ' runs</span>'
+      + '<span class="score-pill ' + ((r.dms||0)>=floor?'sp-green':'sp-red') + '">' + (r.dms||0) + ' DMs</span>'
+      + '<span class="score-pill ' + ((r.firstDoor||0)>=4?'sp-green':(r.firstDoor||0)>=2?'sp-amber':'sp-red') + '">First door: ' + (r.firstDoor||0) + '/5 days</span>'
+      + '<span class="score-pill ' + ((r.lastDoor||0)>=4?'sp-green':(r.lastDoor||0)>=2?'sp-amber':'sp-red') + '">Last door: ' + (r.lastDoor||0) + '/5 days</span>'
+      + '<span class="score-pill ' + (r.ruHw==='yes'?'sp-green':'sp-red') + '">RU HW: ' + (r.ruHw||'—') + '</span>'
+      + '<span class="score-pill ' + (r.ruPrep==='yes'?'sp-green':'sp-amber') + '">RU prep: ' + (r.ruPrep||'—') + '</span>';
+    const pills2 = scaleIds.map(id => '<span class="score-pill ' + pillClass(r.scores[id]) + '">' + scaleLabels[id] + ' ' + r.scores[id] + '/5</span>').join('');
+    const cardClass = r.zone==='red'?'flag-red':r.zone==='yellow'?'flag-yellow':'';
+
+    html += '<div class="response-card ' + cardClass + '">';
+    html += '<div class="rc-header"><span class="rc-name"><div class="rc-avatar">' + esc(initials(r.name)) + '</div>' + esc(r.name) + '</span><span class="rc-time">' + (r.week ? '<span style="color:var(--accent);margin-right:8px;">'+esc(r.week)+'</span>' : '') + timeStr + '</span></div>';
+    html += '<div class="score-pills">' + pills1 + '</div>';
+    html += '<div class="score-pills">' + pills2 + '</div>';
+    const hasExtra = r.adjust||r.support||r.effortFeedback||r.perfFeedback||r.gobacksFeedback||r.supportFeeling||r.meetingsFeedback||r.ruHwWhen||r.ruWhen||r.carry||r.leave||r.freeform;
+    if (hasExtra) {
+      html += '<div class="rc-open">';
+      if (r.adjust) html += '<div class="rc-open-item"><div class="rc-open-label ' + (r.zone==='yellow'?'yellow':'flag') + '">' + (r.zone==='yellow'?'Adjusting (skill gap)':'Adjusting this week') + '</div><div class="rc-open-val">' + esc(r.adjust) + '</div></div>';
+      if (r.support) html += '<div class="rc-open-item"><div class="rc-open-label ' + (r.zone==='yellow'?'yellow':'flag') + '">Needs from leaders</div><div class="rc-open-val">' + esc(r.support) + '</div></div>';
+      if (r.effortFeedback) html += '<div class="rc-open-item"><div class="rc-open-label yellow">Effort — where they fell short</div><div class="rc-open-val">' + esc(r.effortFeedback) + '</div></div>';
+      if (r.perfFeedback) html += '<div class="rc-open-item"><div class="rc-open-label yellow">Performance — what got in the way</div><div class="rc-open-val">' + esc(r.perfFeedback) + '</div></div>';
+      if (r.gobacksFeedback) html += '<div class="rc-open-item"><div class="rc-open-label yellow">Go-backs — what they\'re changing</div><div class="rc-open-val">' + esc(r.gobacksFeedback) + '</div></div>';
+      if (r.supportFeeling) html += '<div class="rc-open-item"><div class="rc-open-label yellow">Felt unsupported — what led to it</div><div class="rc-open-val">' + esc(r.supportFeeling) + '</div></div>';
+      if (r.meetingsFeedback) html += '<div class="rc-open-item"><div class="rc-open-label yellow">Meeting feedback</div><div class="rc-open-val">' + esc(r.meetingsFeedback) + '</div></div>';
+      if (r.ruHwWhen) html += '<div class="rc-open-item"><div class="rc-open-label ru">RU homework — plans to complete</div><div class="rc-open-val">' + esc(r.ruHwWhen) + '</div></div>';
+      if (r.ruWhen) html += '<div class="rc-open-item"><div class="rc-open-label ru">RU prep planned for</div><div class="rc-open-val">' + esc(r.ruWhen) + '</div></div>';
+      if (r.carry) html += '<div class="rc-open-item"><div class="rc-open-label carry">Carrying forward</div><div class="rc-open-val">' + esc(r.carry) + '</div></div>';
+      if (r.leave) html += '<div class="rc-open-item"><div class="rc-open-label leave">Leaving behind</div><div class="rc-open-val">' + esc(r.leave) + '</div></div>';
+      if (r.freeform) html += '<div class="rc-open-item"><div class="rc-open-label" style="color:var(--text3)">Open note</div><div class="rc-open-val">' + esc(r.freeform) + '</div></div>';
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+
+  body.innerHTML = html;
+}
+
+const CORRECT_PIN = '2134';
+let pinUnlocked = false;
+
+function openPortal() {
+  if (pinUnlocked) { switchTab('portal'); return; }
+  const overlay = document.getElementById('pin-overlay');
+  overlay.style.display = 'flex';
+  ['pin-0','pin-1','pin-2','pin-3'].forEach(id => { document.getElementById(id).value = ''; document.getElementById(id).classList.remove('pin-error-shake'); });
+  document.getElementById('pin-error').textContent = '';
+  setTimeout(() => document.getElementById('pin-0').focus(), 50);
+  setupPinInputs();
+}
+
+function setupPinInputs() {
+  ['pin-0','pin-1','pin-2','pin-3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.oninput = () => {
+      el.value = el.value.replace(/[^0-9]/g,'').slice(-1);
+      if (el.value && i < 3) document.getElementById('pin-' + (i+1)).focus();
+      if (i === 3 && el.value) checkPin();
+    };
+    el.onkeydown = (e) => {
+      if (e.key === 'Backspace' && !el.value && i > 0) document.getElementById('pin-' + (i-1)).focus();
+    };
+  });
+}
+
+function checkPin() {
+  const entered = ['pin-0','pin-1','pin-2','pin-3'].map(id => document.getElementById(id).value).join('');
+  if (entered === CORRECT_PIN) {
+    pinUnlocked = true;
+    document.getElementById('pin-overlay').style.display = 'none';
+    switchTab('portal');
+  } else {
+    document.getElementById('pin-error').textContent = 'Incorrect PIN — try again.';
+    ['pin-0','pin-1','pin-2','pin-3'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.add('pin-error-shake');
+      el.value = '';
+      setTimeout(() => el.classList.remove('pin-error-shake'), 400);
+    });
+    setTimeout(() => document.getElementById('pin-0').focus(), 50);
+  }
+}
+
+function cancelPin() {
+  document.getElementById('pin-overlay').style.display = 'none';
+}
+
+const now = new Date();
+document.getElementById('week-badge').textContent = 'Week of ' + now.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function getMondaysInMonth(year, month) {
+  const mondays = [];
+  const d = new Date(year, month, 1);
+  while (d.getDay() !== 1) d.setDate(d.getDate() + 1);
+  while (d.getMonth() === month) {
+    const end = new Date(d); end.setDate(d.getDate() + 6);
+    const fmt = dt => dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    mondays.push({ label: fmt(d) + ' – ' + fmt(end), value: fmt(d) + ' – ' + fmt(end), date: new Date(d) });
+    d.setDate(d.getDate() + 7);
+  }
+  return mondays;
+}
+
+function populateYearDropdown() {
+  const sel = document.getElementById('s-week-year');
+  const currentYear = now.getFullYear();
+  sel.innerHTML = '';
+  for (let y = currentYear; y <= currentYear + 1; y++) {
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y;
+    if (y === currentYear) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  populateMonthDropdown();
+}
+
+function populateMonthDropdown() {
+  const year = parseInt(document.getElementById('s-week-year').value);
+  const sel = document.getElementById('s-week-month');
+  sel.innerHTML = '';
+  MONTHS.forEach((name, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = name;
+    if (year === now.getFullYear() && i === now.getMonth()) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  populateMondayDates();
+}
+
+function populateMondayDates() {
+  const year = parseInt(document.getElementById('s-week-year').value);
+  const month = parseInt(document.getElementById('s-week-month').value);
+  const dateSel = document.getElementById('s-week-date');
+  dateSel.innerHTML = '<option value="">Select week...</option>';
+  if (isNaN(year) || isNaN(month)) return;
+  const mondays = getMondaysInMonth(year, month);
+  const todayTime = now.getTime();
+  let defaultSet = false;
+  mondays.forEach(mon => {
+    const opt = document.createElement('option');
+    opt.value = mon.value;
+    opt.textContent = mon.label;
+    if (!defaultSet && mon.date.getTime() <= todayTime) {
+      opt.selected = true;
+      defaultSet = true;
+    }
+    dateSel.appendChild(opt);
+  });
+  if (!defaultSet && dateSel.options.length > 1) dateSel.options[1].selected = true;
+}
+
+populateYearDropdown();
+</script>
+<!-- PIN MODAL -->
+<div id="pin-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,10,20,0.85); z-index:100; align-items:center; justify-content:center;">
+  <div style="background:var(--card); border:1px solid var(--border2); border-radius:var(--radius-lg); padding:2rem 1.75rem; width:100%; max-width:320px; text-align:center;">
+    <div style="font-family:var(--serif); font-size:22px; color:var(--text); margin-bottom:6px;">Manager portal</div>
+    <div style="font-size:13px; color:var(--text2); margin-bottom:1.5rem;">Enter your PIN to continue</div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-bottom:1.25rem;">
+      <input type="password" maxlength="1" class="pin-digit" id="pin-0" inputmode="numeric" pattern="[0-9]" />
+      <input type="password" maxlength="1" class="pin-digit" id="pin-1" inputmode="numeric" pattern="[0-9]" />
+      <input type="password" maxlength="1" class="pin-digit" id="pin-2" inputmode="numeric" pattern="[0-9]" />
+      <input type="password" maxlength="1" class="pin-digit" id="pin-3" inputmode="numeric" pattern="[0-9]" />
+    </div>
+    <div id="pin-error" style="font-size:12px; color:var(--red); min-height:18px; margin-bottom:10px;"></div>
+    <button onclick="cancelPin()" style="font-size:13px; color:var(--text3); background:none; border:none; cursor:pointer; font-family:var(--sans);">Cancel</button>
+  </div>
+</div>
+
+</body>
+</html>
