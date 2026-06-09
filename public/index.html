@@ -428,7 +428,7 @@
 </div>
 
 <script>
-const API_URL = '';
+const API_URL = 'YOUR_VERCEL_URL_HERE';
 
 const scaleIds = ['sc-effort','sc-perf','sc-teamcare','sc-gobacks','sc-meetings'];
 const scaleLabels = { 'sc-effort':'Effort','sc-perf':'Performance','sc-teamcare':'Supported','sc-gobacks':'Go-backs','sc-meetings':'Meetings' };
@@ -665,6 +665,12 @@ function checkFloor() {
 
 
 function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'portal') renderPortal();
+}
 
 function copyLink() {
   navigator.clipboard.writeText(window.location.href).then(() => {
