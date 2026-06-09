@@ -428,7 +428,7 @@
 </div>
 
 <script>
-const API_URL = 'YOUR_VERCEL_URL_HERE';
+const API_URL = '';
 
 const scaleIds = ['sc-effort','sc-perf','sc-teamcare','sc-gobacks','sc-meetings'];
 const scaleLabels = { 'sc-effort':'Effort','sc-perf':'Performance','sc-teamcare':'Supported','sc-gobacks':'Go-backs','sc-meetings':'Meetings' };
@@ -489,11 +489,6 @@ async function submitSurvey() {
   };
   scaleIds.forEach(id => entry.scores[id] = scales[id]);
 
-  if (API_URL === 'YOUR_VERCEL_URL_HERE') {
-    alert('Setup needed: paste your Vercel URL into the API_URL variable in this file.');
-    return;
-  }
-
   const submitBtn = document.querySelector('.submit-btn');
   submitBtn.textContent = 'Submitting...';
   submitBtn.disabled = true;
@@ -515,21 +510,10 @@ async function submitSurvey() {
 }
 
 async function loadResponses() {
-  if (API_URL === 'YOUR_VERCEL_URL_HERE') return [];
-  try {
-    const res = await fetch(API_URL + '/api/checkin?action=get');
-    if (!res.ok) return [];
-    return await res.json();
-  } catch(e) { return []; }
 }
 
 async function clearResponses() {
   if (!confirm('Clear ALL responses? This cannot be undone.')) return;
-  if (API_URL === 'YOUR_VERCEL_URL_HERE') return;
-  try {
-    await fetch(API_URL + '/api/checkin?action=clear');
-    setTimeout(renderPortal, 500);
-  } catch(e) { alert('Could not clear responses.'); }
 }
 const dayState = { 'day-first': null, 'day-last': null };
 const scales = {};
@@ -687,10 +671,6 @@ async function renderPortal() {
   const body = document.getElementById('portal-body');
   document.getElementById('link-display').textContent = window.location.href;
 
-  if (API_URL === 'YOUR_VERCEL_URL_HERE') {
-    body.innerHTML = '<div class="empty-state" style="background:var(--amber-bg);border:1px solid var(--amber);border-radius:var(--radius);padding:1.25rem;text-align:left;"><div style="font-size:14px;font-weight:500;color:var(--amber);margin-bottom:6px;">Setup required</div><div style="font-size:13px;color:var(--text2);line-height:1.6;">Paste your Vercel URL into the <code style="background:var(--bg);padding:2px 6px;border-radius:4px;">API_URL</code> variable at the top of this file\'s script section, then reload.</div></div>';
-    return;
-  }
 
   body.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text3);font-size:14px;">Loading responses...</div>';
   const allResponses = await loadResponses();
